@@ -1,0 +1,1455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Among Us Rankings</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070914;
+      --panel: rgba(13, 19, 39, .72);
+      --panel-strong: rgba(21, 29, 56, .88);
+      --text: #f4f8ff;
+      --muted: #9fb0d1;
+      --cyan: #20e6ff;
+      --blue: #4b7cff;
+      --purple: #a957ff;
+      --red: #ff465d;
+      --green: #58f2a8;
+      --yellow: #ffd166;
+      --line: rgba(255,255,255,.12);
+      --shadow: 0 24px 80px rgba(0, 0, 0, .35);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(32, 230, 255, .16), transparent 34%),
+        radial-gradient(circle at 86% 8%, rgba(169, 87, 255, .18), transparent 30%),
+        radial-gradient(circle at 76% 82%, rgba(255, 70, 93, .12), transparent 34%),
+        linear-gradient(135deg, #050711, #0a1022 54%, #080715);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .42;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.85) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(32,230,255,.8) 0 1px, transparent 1.5px);
+      background-size: 90px 90px, 150px 150px;
+      background-position: 12px 18px, 45px 60px;
+      animation: drift 32s linear infinite;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-90px, 90px, 0); }
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(32,230,255,0); }
+      50% { box-shadow: 0 0 30px rgba(32,230,255,.25); }
+    }
+
+    a { color: inherit; }
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(12,17,35,.82), rgba(8,11,25,.64));
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark, .mini-crew {
+      width: 42px;
+      height: 48px;
+      border-radius: 18px 18px 14px 14px;
+      background: linear-gradient(145deg, var(--red), #9b1026);
+      border: 2px solid rgba(255,255,255,.22);
+      position: relative;
+      box-shadow: inset -8px -7px 0 rgba(0,0,0,.2), 0 0 24px rgba(255,70,93,.35);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark::before, .mini-crew::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      width: 28px;
+      height: 15px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d8fbff, #49cfff);
+      border: 2px solid rgba(0,0,0,.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav button, .icon-button, .primary, .ghost, .danger {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .nav button {
+      width: 100%;
+      padding: 11px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .nav button:hover, .nav button.active {
+      background: linear-gradient(90deg, rgba(32,230,255,.16), rgba(169,87,255,.12));
+      border-color: rgba(32,230,255,.5);
+      box-shadow: 0 0 22px rgba(32,230,255,.12);
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+    }
+
+    .admin-lock {
+      margin-top: auto;
+      padding: 13px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+    }
+
+    .admin-lock p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    main {
+      min-width: 0;
+      display: grid;
+      gap: 18px;
+    }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(10, 15, 31, .7);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .title h2 {
+      margin: 0 0 4px;
+      font-size: clamp(1.5rem, 3vw, 2.6rem);
+      letter-spacing: 0;
+    }
+
+    .title p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .primary, .ghost, .danger, .icon-button {
+      min-height: 40px;
+      padding: 0 13px;
+      background: rgba(255,255,255,.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary {
+      border-color: rgba(32,230,255,.6);
+      background: linear-gradient(135deg, rgba(32,230,255,.22), rgba(75,124,255,.22));
+      box-shadow: 0 0 28px rgba(32,230,255,.16);
+    }
+
+    .danger {
+      border-color: rgba(255,70,93,.55);
+      background: rgba(255,70,93,.14);
+    }
+
+    .primary:hover, .ghost:hover, .danger:hover, .icon-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.4);
+    }
+
+    .section {
+      display: none;
+      animation: floatIn .42s ease both;
+    }
+
+    .section.active {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .two-col {
+      grid-template-columns: minmax(0, 1.3fr) minmax(330px, .7fr);
+      align-items: start;
+    }
+
+    .three-col {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--panel), rgba(8,12,25,.62));
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .metric {
+      padding: 16px;
+      position: relative;
+      animation: floatIn .5s ease both;
+    }
+
+    .metric:nth-child(2) { animation-delay: .05s; }
+    .metric:nth-child(3) { animation-delay: .1s; }
+    .metric:nth-child(4) { animation-delay: .15s; }
+
+    .metric label {
+      display: block;
+      color: var(--muted);
+      font-size: .8rem;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: clamp(1.55rem, 4vw, 2.35rem);
+      letter-spacing: 0;
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      inset: auto 14px 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--red));
+      opacity: .75;
+    }
+
+    .card-head {
+      padding: 14px 15px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .card-body {
+      padding: 15px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      color: var(--text);
+      border-color: rgba(32,230,255,.65);
+      background: rgba(32,230,255,.14);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      color: var(--text);
+      background: rgba(4, 8, 19, .7);
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(32,230,255,.7);
+      box-shadow: 0 0 0 3px rgba(32,230,255,.12);
+    }
+
+    .leaderboard {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .leaderboard th, .leaderboard td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      white-space: nowrap;
+    }
+
+    .leaderboard th {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    .leaderboard tr {
+      transition: background .18s ease, transform .18s ease;
+    }
+
+    .leaderboard tbody tr:hover {
+      background: rgba(32,230,255,.07);
+    }
+
+    .rank {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      font-weight: 800;
+    }
+
+    .rank.top {
+      background: linear-gradient(135deg, rgba(255,209,102,.3), rgba(32,230,255,.18));
+      border-color: rgba(255,209,102,.7);
+      animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 170px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 42px;
+      border-radius: 15px 15px 12px 12px;
+      border: 2px solid rgba(255,255,255,.18);
+      position: relative;
+      background: var(--crew-color, var(--red));
+      box-shadow: inset -7px -6px 0 rgba(0,0,0,.2);
+      flex: 0 0 auto;
+    }
+
+    .avatar::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      width: 24px;
+      height: 13px;
+      border-radius: 999px;
+      border: 2px solid rgba(0,0,0,.2);
+      background: linear-gradient(135deg, #efffff, #5bdcff);
+    }
+
+    .avatar.small {
+      width: 28px;
+      height: 32px;
+      border-radius: 12px 12px 9px 9px;
+    }
+
+    .avatar.small::before {
+      width: 18px;
+      height: 9px;
+      top: 6px;
+      left: 9px;
+    }
+
+    .muted { color: var(--muted); }
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .accent { color: var(--cyan); }
+
+    .profile-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .profile-card {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(32,230,255,.48);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 9px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      min-width: 0;
+    }
+
+    .pill span {
+      display: block;
+      color: var(--muted);
+      font-size: .72rem;
+      margin-bottom: 3px;
+    }
+
+    .pill strong {
+      font-size: .96rem;
+    }
+
+    .profile-detail {
+      display: grid;
+      grid-template-columns: minmax(250px, .45fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .big-profile {
+      padding: 18px;
+      text-align: center;
+    }
+
+    .big-profile .avatar {
+      width: 92px;
+      height: 106px;
+      margin: 0 auto 14px;
+      border-radius: 34px 34px 26px 26px;
+    }
+
+    .big-profile .avatar::before {
+      width: 58px;
+      height: 28px;
+      top: 22px;
+      left: 29px;
+    }
+
+    .history-item, .reward-item, .admin-row {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.035);
+    }
+
+    .history-list, .reward-list, .admin-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    .role-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+      max-height: 250px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      cursor: pointer;
+    }
+
+    .check-card input {
+      width: 18px;
+      min-height: 18px;
+      accent-color: var(--cyan);
+    }
+
+    .chart-wrap {
+      height: 320px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.open { display: grid; }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: min(86vh, 760px);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(10,15,31,.96);
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      display: grid;
+      gap: 8px;
+      width: min(360px, calc(100vw - 36px));
+    }
+
+    .toast div {
+      padding: 12px 13px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(32,230,255,.35);
+      background: rgba(9,14,30,.92);
+      box-shadow: var(--shadow);
+      animation: floatIn .22s ease both;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1060px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        top: 0;
+        height: auto;
+      }
+      .nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .nav button {
+        justify-content: center;
+        text-align: center;
+      }
+      .nav button span:last-child {
+        display: none;
+      }
+      .admin-lock { margin-top: 0; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .profile-detail { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .shell { padding: 10px; gap: 10px; }
+      .sidebar, .topbar, .card { border-radius: 8px; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .actions { justify-content: stretch; }
+      .actions > * { flex: 1; }
+      .nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .metrics, .three-col, .form-grid { grid-template-columns: 1fr; }
+      .card-head { align-items: stretch; flex-direction: column; }
+      .leaderboard {
+        min-width: 760px;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      .stat-pills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>Among Us Rankings</h1>
+          <span>Competitive crew ladder</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="active" data-view="dashboard" type="button"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
+        <button data-view="players" type="button"><span class="nav-icon">◉</span><span>Players</span></button>
+        <button data-view="matches" type="button"><span class="nav-icon">＋</span><span>Matches</span></button>
+        <button data-view="stats" type="button"><span class="nav-icon">⌁</span><span>Statistics</span></button>
+        <button id="adminNav" class="hidden" data-view="admin" type="button"><span class="nav-icon">⚿</span><span>Admin</span></button>
+      </nav>
+
+      <div class="admin-lock">
+        <p id="authStatus">Admin features are hidden until the owner signs in.</p>
+        <button id="authButton" class="primary" type="button">Owner sign in</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="title">
+          <h2 id="pageTitle">Global Leaderboard</h2>
+          <p id="pageSubtitle">Live ranking points, match records, and player performance.</p>
+        </div>
+        <div class="actions">
+          <input id="searchInput" type="search" placeholder="Search players" aria-label="Search players" />
+          <button id="quickMatch" class="primary admin-only hidden" type="button">Add match</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="section active">
+        <div class="grid metrics">
+          <div class="card metric"><label>Total players</label><strong id="totalPlayers">0</strong></div>
+          <div class="card metric"><label>Total matches</label><strong id="totalMatches">0</strong></div>
+          <div class="card metric"><label>Average ELO</label><strong id="averageElo">0</strong></div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Top 10 Players</h3>
+              <div class="filters" id="leaderboardFilters">
+                <button class="chip active" data-filter="global" type="button">Global</button>
+                <button class="chip" data-filter="weekly" type="button">Weekly</button>
+                <button class="chip" data-filter="monthly" type="button">Monthly</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="leaderboard">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>ELO</th>
+                    <th>Win rate</th>
+                    <th>Games</th>
+                    <th>Kills</th>
+                    <th>Tasks</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="players" class="section">
+        <div class="profile-detail">
+          <div class="card big-profile" id="selectedProfile"></div>
+          <div class="card">
+            <div class="card-head"><h3>Player Profiles</h3><span class="muted">Click a player</span></div>
+            <div class="card-body profile-list" id="profileList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="matches" class="section">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h3>Record Match Result</h3><span class="muted admin-only hidden">Owner only</span></div>
+            <div class="card-body">
+              <form id="matchForm" class="form-grid">
+                <div class="field">
+                  <label for="matchMap">Map</label>
+                  <select id="matchMap">
+                    <option>The Skeld</option>
+                    <option>MIRA HQ</option>
+                    <option>Polus</option>
+                    <option>The Airship</option>
+                    <option>The Fungle</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="winnerRole">Winners</label>
+                  <select id="winnerRole">
+                    <option value="crewmate">Crewmates</option>
+                    <option value="impostor">Impostors</option>
+                  </select>
+                </div>
+                <div class="field wide">
+                  <label>Participants and roles</label>
+                  <div class="role-picker" id="participantPicker"></div>
+                </div>
+                <div class="field">
+                  <label for="killsInput">Kills by impostors</label>
+                  <input id="killsInput" type="number" min="0" max="25" value="4" />
+                </div>
+                <div class="field">
+                  <label for="tasksInput">Tasks completed by crew</label>
+                  <input id="tasksInput" type="number" min="0" max="200" value="27" />
+                </div>
+                <button class="primary wide" type="submit">Save match and update ELO</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Recent Matches</h3><span class="muted" id="matchCount">0 matches</span></div>
+            <div class="card-body history-list" id="matchHistory"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stats" class="section">
+        <div class="grid three-col" id="statCards"></div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h3>Role Wins</h3><span class="muted">Crewmate vs Impostor</span></div>
+            <div class="card-body chart-wrap"><canvas id="roleChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Top ELO Trend</h3><span class="muted">Latest snapshots</span></div>
+            <div class="card-body chart-wrap"><canvas id="eloChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin" class="section">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-head"><h3>Manage Players</h3><span class="muted">Owner controls</span></div>
+            <div class="card-body">
+              <form id="playerForm" class="form-grid">
+                <div class="field">
+                  <label for="playerName">Username</label>
+                  <input id="playerName" placeholder="CrewmateX" />
+                </div>
+                <div class="field">
+                  <label for="playerColor">Suit color</label>
+                  <input id="playerColor" type="color" value="#ff465d" />
+                </div>
+                <button class="primary wide" type="submit">Add player</button>
+              </form>
+              <div class="admin-list" id="adminPlayers" style="margin-top:14px"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Moderation</h3><span class="muted">Protected actions</span></div>
+            <div class="card-body grid">
+              <button id="resetRankings" class="danger" type="button">Reset rankings to 1000 ELO</button>
+              <button id="seedData" class="ghost" type="button">Restore demo dataset</button>
+              <p class="muted">Admin access is hard-coded to the single owner email configured in this app. The role is not editable from the UI and no registration path exists.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="authModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 id="authTitle">Owner Authentication</h3>
+        <button class="icon-button" id="closeAuth" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="card-body">
+        <form id="authForm" class="form-grid">
+          <div class="field wide">
+            <label for="adminEmail">Administrator account</label>
+            <input id="adminEmail" type="text" placeholder="Adar" autocomplete="username" />
+          </div>
+          <div class="field wide">
+            <label for="adminPass">Password</label>
+            <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password" />
+          </div>
+          <button class="primary wide" type="submit">Unlock admin panel</button>
+        </form>
+        <p class="muted">Only the configured owner account can unlock admin controls.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const OWNER_EMAIL = "Adar";
+    const ADMIN_PASSWORD = "adar10";
+    const STORE_KEY = "among-us-rankings-v2";
+    const SESSION_KEY = "among-us-rankings-admin-session";
+
+    const colors = ["#ff465d", "#20e6ff", "#ffd166", "#58f2a8", "#a957ff", "#4b7cff", "#ff8a3d", "#f8f0ff"];
+    const names = ["RedShift", "CyanSus", "TaskTitan", "VoidViper", "PolusPrime", "MiraMage", "SkeldKing", "FungleFox", "VentLord", "CrewZen", "PixelPlasma", "NovaNoir"];
+
+    var state = loadState();
+    let currentView = "dashboard";
+    let currentFilter = "global";
+    let selectedPlayerId = state.players[0]?.id;
+
+    function id(prefix) {
+      return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return parsed;
+      }
+      const players = names.map((name, index) => ({
+        id: id("p"),
+        username: name,
+        color: colors[index % colors.length],
+        games: 0,
+        crewmateWins: 0,
+        impostorWins: 0,
+        tasks: 0,
+        kills: 0,
+        elo: 1000 + Math.round(Math.random() * 260),
+        history: [],
+        snapshots: []
+      }));
+      const initial = { players, matches: [] };
+      for (let i = 0; i < 22; i++) seedMatch(initial);
+      saveState(initial);
+      return initial;
+    }
+
+    function saveState(next = state) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    }
+
+    function isAdmin() {
+      return sessionStorage.getItem(SESSION_KEY) === "true";
+    }
+
+    function winRate(player) {
+      if (!player.games) return 0;
+      return Math.round(((player.crewmateWins + player.impostorWins) / player.games) * 100);
+    }
+
+    function sortedPlayers(limit = Infinity) {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      let players = [...state.players];
+      if (query) players = players.filter(p => p.username.toLowerCase().includes(query));
+      if (currentFilter === "weekly") {
+        players.sort((a, b) => recentPoints(b, 7) - recentPoints(a, 7));
+      } else if (currentFilter === "monthly") {
+        players.sort((a, b) => recentPoints(b, 30) - recentPoints(a, 30));
+      } else {
+        players.sort((a, b) => b.elo - a.elo);
+      }
+      return players.slice(0, limit);
+    }
+
+    function recentPoints(player, days) {
+      const cutoff = Date.now() - days * 86400000;
+      return player.history
+        .filter(h => new Date(h.date).getTime() >= cutoff)
+        .reduce((sum, h) => sum + h.delta, 0) + player.elo;
+    }
+
+    function calculateElo(teamA, teamB, aWon) {
+      const avgA = teamA.reduce((s, p) => s + p.elo, 0) / teamA.length;
+      const avgB = teamB.reduce((s, p) => s + p.elo, 0) / teamB.length;
+      const expectedA = 1 / (1 + Math.pow(10, (avgB - avgA) / 400));
+      const k = 32;
+      const deltaA = Math.round(k * ((aWon ? 1 : 0) - expectedA));
+      return { deltaA, deltaB: -deltaA };
+    }
+
+    function applyMatch({ participantIds, impostorIds, winner, map, kills, tasks, date = new Date().toISOString() }) {
+      const participants = participantIds.map(pid => state.players.find(p => p.id === pid)).filter(Boolean);
+      const impostors = impostorIds.map(pid => state.players.find(p => p.id === pid)).filter(Boolean);
+      const crew = participants.filter(p => !impostorIds.includes(p.id));
+      if (participants.length < 4 || impostors.length < 1 || crew.length < 2) {
+        toast("Select at least four players with at least one impostor.");
+        return false;
+      }
+      const crewWon = winner === "crewmate";
+      const { deltaA: crewDelta, deltaB: impostorDelta } = calculateElo(crew, impostors, crewWon);
+      const perCrewTasks = Math.floor(Number(tasks) / Math.max(crew.length, 1));
+      const perImpostorKills = Math.floor(Number(kills) / Math.max(impostors.length, 1));
+      const match = {
+        id: id("m"),
+        date,
+        map,
+        winner,
+        participants: participantIds,
+        impostors: impostorIds,
+        deltas: {},
+        kills: Number(kills),
+        tasks: Number(tasks)
+      };
+      participants.forEach(p => {
+        const isImp = impostorIds.includes(p.id);
+        const won = isImp ? !crewWon : crewWon;
+        const delta = isImp ? impostorDelta : crewDelta;
+        p.games += 1;
+        p.elo = Math.max(100, p.elo + delta);
+        p.tasks += isImp ? 0 : perCrewTasks;
+        p.kills += isImp ? perImpostorKills : 0;
+        if (won && isImp) p.impostorWins += 1;
+        if (won && !isImp) p.crewmateWins += 1;
+        p.history.unshift({ matchId: match.id, date, map, role: isImp ? "Impostor" : "Crewmate", result: won ? "Win" : "Loss", delta });
+        p.snapshots.push({ date, elo: p.elo });
+        match.deltas[p.id] = delta;
+      });
+      state.matches.unshift(match);
+      saveState();
+      return true;
+    }
+
+    function seedMatch(targetState) {
+      const oldState = state;
+      state = targetState;
+      const shuffled = [...targetState.players].sort(() => Math.random() - .5).slice(0, 8);
+      const impostors = shuffled.slice(0, 2).map(p => p.id);
+      applyMatch({
+        participantIds: shuffled.map(p => p.id),
+        impostorIds: impostors,
+        winner: Math.random() > .58 ? "impostor" : "crewmate",
+        map: ["The Skeld", "MIRA HQ", "Polus", "The Airship", "The Fungle"][Math.floor(Math.random() * 5)],
+        kills: Math.floor(2 + Math.random() * 8),
+        tasks: Math.floor(15 + Math.random() * 45),
+        date: new Date(Date.now() - Math.random() * 38 * 86400000).toISOString()
+      });
+      state = oldState;
+    }
+
+    function render() {
+      renderAuth();
+      renderDashboard();
+      renderPlayers();
+      renderMatches();
+      renderStats();
+      renderAdmin();
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin()));
+    }
+
+    function renderAuth() {
+      document.getElementById("adminNav").classList.toggle("hidden", !isAdmin());
+      document.getElementById("authStatus").textContent = isAdmin()
+        ? `Signed in as ${OWNER_EMAIL}`
+        : "Admin features are hidden until the owner signs in.";
+      document.getElementById("authButton").textContent = isAdmin() ? "Sign out" : "Owner sign in";
+    }
+
+    function renderDashboard() {
+      const avg = Math.round(state.players.reduce((s, p) => s + p.elo, 0) / Math.max(state.players.length, 1));
+      document.getElementById("totalPlayers").textContent = state.players.length;
+      document.getElementById("totalMatches").textContent = state.matches.length;
+      document.getElementById("averageElo").textContent = avg;
+      document.getElementById("leaderboardBody").innerHTML = sortedPlayers(10).map((p, i) => leaderboardRow(p, i)).join("");
+    }
+
+    function leaderboardRow(p, i) {
+      return `<tr>
+        <td><div class="rank ${i < 3 ? "top" : ""}">${i + 1}</div></td>
+        <td><div class="player-cell"><div class="avatar small" style="--crew-color:${p.color}"></div><div><strong>${escapeHtml(p.username)}</strong><br><span class="muted">${bestRole(p)}</span></div></div></td>
+        <td><strong>${p.elo}</strong></td>
+        <td>${winRate(p)}%</td>
+        <td>${p.games}</td>
+        <td>${p.kills}</td>
+        <td>${p.tasks}</td>
+      </tr>`;
+    }
+
+    function bestRole(p) {
+      return p.impostorWins > p.crewmateWins ? "Best as Impostor" : "Best as Crewmate";
+    }
+
+    function renderPlayers() {
+      const players = sortedPlayers();
+      if (!selectedPlayerId || !state.players.some(p => p.id === selectedPlayerId)) selectedPlayerId = players[0]?.id;
+      document.getElementById("profileList").innerHTML = players.map(p => `
+        <div class="card profile-card" data-player="${p.id}">
+          <div class="profile-top"><div class="avatar" style="--crew-color:${p.color}"></div><div><strong>${escapeHtml(p.username)}</strong><br><span class="muted">${p.elo} ELO · ${winRate(p)}% WR</span></div></div>
+          <div class="stat-pills">
+            <div class="pill"><span>Games</span><strong>${p.games}</strong></div>
+            <div class="pill"><span>Kills</span><strong>${p.kills}</strong></div>
+            <div class="pill"><span>Tasks</span><strong>${p.tasks}</strong></div>
+          </div>
+        </div>`).join("");
+      document.querySelectorAll("[data-player]").forEach(card => card.addEventListener("click", () => {
+        selectedPlayerId = card.dataset.player;
+        renderPlayers();
+      }));
+      const p = state.players.find(player => player.id === selectedPlayerId);
+      document.getElementById("selectedProfile").innerHTML = p ? `
+        <div class="avatar" style="--crew-color:${p.color}"></div>
+        <h3>${escapeHtml(p.username)}</h3>
+        <p class="muted">${p.elo} rank points · ${winRate(p)}% win rate</p>
+        <div class="stat-pills">
+          <div class="pill"><span>Total games</span><strong>${p.games}</strong></div>
+          <div class="pill"><span>Crew wins</span><strong>${p.crewmateWins}</strong></div>
+          <div class="pill"><span>Imp wins</span><strong>${p.impostorWins}</strong></div>
+          <div class="pill"><span>Tasks</span><strong>${p.tasks}</strong></div>
+          <div class="pill"><span>Kills</span><strong>${p.kills}</strong></div>
+          <div class="pill"><span>Role</span><strong>${bestRole(p).replace("Best as ", "")}</strong></div>
+        </div>
+        <h3 style="text-align:left;margin:18px 0 10px">Match history</h3>
+        <div class="history-list">${p.history.slice(0, 8).map(h => `<div class="history-item"><span>${h.role} ${h.result}<br><small class="muted">${h.map}</small></span><strong class="${h.delta >= 0 ? "positive" : "negative"}">${h.delta >= 0 ? "+" : ""}${h.delta}</strong></div>`).join("") || "<p class='muted'>No matches yet.</p>"}</div>
+      ` : "<p class='muted'>No player selected.</p>";
+    }
+
+    function renderMatches() {
+      document.getElementById("matchCount").textContent = `${state.matches.length} matches`;
+      document.getElementById("participantPicker").innerHTML = state.players.map((p, index) => `
+        <label class="check-card">
+          <input type="checkbox" class="participant" value="${p.id}" ${index < 8 ? "checked" : ""}>
+          <span class="avatar small" style="--crew-color:${p.color}"></span>
+          <span>${escapeHtml(p.username)}</span>
+          <select class="role-select" data-role="${p.id}" aria-label="${escapeHtml(p.username)} role">
+            <option value="crew">Crew</option>
+            <option value="imp" ${index < 2 ? "selected" : ""}>Imp</option>
+          </select>
+        </label>`).join("");
+      document.getElementById("matchHistory").innerHTML = state.matches.slice(0, 10).map(m => {
+        const winner = m.winner === "crewmate" ? "Crewmates" : "Impostors";
+        const players = m.participants.map(pid => state.players.find(p => p.id === pid)?.username).filter(Boolean).join(", ");
+        return `<div class="history-item"><span><strong>${winner}</strong> won on ${m.map}<br><small class="muted">${players}</small></span><span class="accent">${new Date(m.date).toLocaleDateString()}</span></div>`;
+      }).join("");
+    }
+
+    function renderStats() {
+      const byWins = [...state.players].sort((a, b) => (b.crewmateWins + b.impostorWins) - (a.crewmateWins + a.impostorWins))[0];
+      const byRate = [...state.players].filter(p => p.games >= 3).sort((a, b) => winRate(b) - winRate(a))[0];
+      const byImp = [...state.players].sort((a, b) => b.impostorWins - a.impostorWins)[0];
+      const byCrew = [...state.players].sort((a, b) => b.crewmateWins - a.crewmateWins)[0];
+      const byKills = [...state.players].sort((a, b) => b.kills - a.kills)[0];
+      const byTasks = [...state.players].sort((a, b) => b.tasks - a.tasks)[0];
+      const cards = [
+        ["Most wins", byWins, `${(byWins?.crewmateWins || 0) + (byWins?.impostorWins || 0)} wins`],
+        ["Highest win rate", byRate, `${winRate(byRate || {})}%`],
+        ["Best Impostor", byImp, `${byImp?.impostorWins || 0} wins`],
+        ["Best Crewmate", byCrew, `${byCrew?.crewmateWins || 0} wins`],
+        ["Most kills", byKills, `${byKills?.kills || 0} kills`],
+        ["Most tasks", byTasks, `${byTasks?.tasks || 0} tasks`]
+      ];
+      document.getElementById("statCards").innerHTML = cards.map(([label, player, value]) => `<div class="card metric"><label>${label}</label><strong>${escapeHtml(player?.username || "-")}</strong><p class="muted">${value}</p></div>`).join("");
+      if (document.getElementById("stats").classList.contains("active")) {
+        renderCharts();
+      }
+    }
+
+    function renderCharts() {
+      const ctxRole = document.getElementById("roleChart");
+      const ctxElo = document.getElementById("eloChart");
+      const crewWins = state.players.reduce((s, p) => s + p.crewmateWins, 0);
+      const impWins = state.players.reduce((s, p) => s + p.impostorWins, 0);
+      drawDonut(ctxRole, [
+        { label: "Crewmate", value: crewWins, color: "#20e6ff" },
+        { label: "Impostor", value: impWins, color: "#ff465d" }
+      ]);
+      const top = sortedPlayers(5);
+      drawBars(ctxElo, top.map((p, index) => ({ label: p.username, value: p.elo, color: colors[index % colors.length] })));
+    }
+
+    function prepareCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) {
+        return { ctx: canvas.getContext("2d"), width: 0, height: 0 };
+      }
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * scale));
+      canvas.height = Math.max(1, Math.floor(rect.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function drawDonut(canvas, items) {
+      const { ctx, width, height } = prepareCanvas(canvas);
+      if (!width || !height) return;
+      const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
+      const cx = width * .42;
+      const cy = height * .48;
+      const radius = Math.min(width, height) * .28;
+      let start = -Math.PI / 2;
+      ctx.lineWidth = Math.max(22, radius * .28);
+      items.forEach(item => {
+        const angle = (item.value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.strokeStyle = item.color;
+        ctx.arc(cx, cy, radius, start, start + angle);
+        ctx.stroke();
+        start += angle;
+      });
+      ctx.fillStyle = "#f4f8ff";
+      ctx.font = "700 24px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(total, cx, cy + 8);
+      ctx.textAlign = "left";
+      ctx.font = "600 14px Inter, sans-serif";
+      items.forEach((item, index) => {
+        const y = height * .34 + index * 36;
+        ctx.fillStyle = item.color;
+        ctx.fillRect(width * .68, y - 12, 18, 18);
+        ctx.fillStyle = "#f4f8ff";
+        ctx.fillText(`${item.label}: ${item.value}`, width * .68 + 28, y + 2);
+      });
+    }
+
+    function drawBars(canvas, items) {
+      const { ctx, width, height } = prepareCanvas(canvas);
+      if (!width || !height) return;
+      const pad = { left: 38, right: 18, top: 18, bottom: 48 };
+      const chartW = width - pad.left - pad.right;
+      const chartH = height - pad.top - pad.bottom;
+      const max = Math.max(...items.map(i => i.value), 1);
+      ctx.strokeStyle = "rgba(255,255,255,.08)";
+      ctx.fillStyle = "#9fb0d1";
+      ctx.font = "12px Inter, sans-serif";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + chartH - (chartH * i / 4);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(max * i / 4), pad.left - 8, y + 4);
+      }
+      const gap = 14;
+      const barW = Math.max(22, (chartW - gap * (items.length - 1)) / Math.max(items.length, 1));
+      items.forEach((item, index) => {
+        const x = pad.left + index * (barW + gap);
+        const h = chartH * item.value / max;
+        const y = pad.top + chartH - h;
+        const gradient = ctx.createLinearGradient(0, y, 0, y + h);
+        gradient.addColorStop(0, item.color);
+        gradient.addColorStop(1, "rgba(255,255,255,.12)");
+        ctx.fillStyle = gradient;
+        roundRect(ctx, x, y, barW, h, 8);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(x + barW / 2, height - 13);
+        ctx.rotate(-.35);
+        ctx.fillStyle = "#9fb0d1";
+        ctx.textAlign = "right";
+        ctx.fillText(item.label, 0, 0);
+        ctx.restore();
+      });
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function renderAdmin() {
+      document.getElementById("adminPlayers").innerHTML = state.players.map(p => `<div class="admin-row"><span class="player-cell"><span class="avatar small" style="--crew-color:${p.color}"></span><span>${escapeHtml(p.username)}<br><small class="muted">${p.elo} ELO</small></span></span><div class="filters"><input data-rating="${p.id}" type="number" min="0" value="${p.elo}" aria-label="${escapeHtml(p.username)} rating" style="width:110px"><button class="ghost" data-adjust="${p.id}" data-delta="-25" type="button">-25</button><button class="ghost" data-adjust="${p.id}" data-delta="25" type="button">+25</button><button class="primary" data-set-rating="${p.id}" type="button">Set</button><button class="danger" data-delete="${p.id}" type="button">Delete</button></div></div>`).join("");
+      document.querySelectorAll("[data-adjust]").forEach(btn => btn.addEventListener("click", () => {
+        if (!requireAdmin()) return;
+        const player = state.players.find(p => p.id === btn.dataset.adjust);
+        if (!player) return;
+        setPlayerRating(player, player.elo + Number(btn.dataset.delta));
+      }));
+      document.querySelectorAll("[data-set-rating]").forEach(btn => btn.addEventListener("click", () => {
+        if (!requireAdmin()) return;
+        const player = state.players.find(p => p.id === btn.dataset.setRating);
+        const input = document.querySelector(`[data-rating="${btn.dataset.setRating}"]`);
+        if (!player || !input) return;
+        setPlayerRating(player, Number(input.value));
+      }));
+      document.querySelectorAll("[data-delete]").forEach(btn => btn.addEventListener("click", () => {
+        if (!requireAdmin()) return;
+        state.players = state.players.filter(p => p.id !== btn.dataset.delete);
+        state.matches = state.matches.filter(m => !m.participants.includes(btn.dataset.delete));
+        saveState();
+        render();
+        toast("Player removed.");
+      }));
+    }
+
+    function setPlayerRating(player, value) {
+      const rating = Math.max(0, Math.round(Number(value)));
+      if (!Number.isFinite(rating)) return toast("Enter a valid rating.");
+      const oldRating = player.elo;
+      player.elo = rating;
+      player.snapshots.push({ date: new Date().toISOString(), elo: rating });
+      player.history.unshift({ matchId: "manual", date: new Date().toISOString(), map: "Admin panel", role: "Rating", result: "Manual edit", delta: rating - oldRating });
+      saveState();
+      render();
+      toast(`${player.username} rating updated to ${rating}.`);
+    }
+
+    function requireAdmin() {
+      if (isAdmin()) return true;
+      toast("Owner authentication is required.");
+      openAuth();
+      return false;
+    }
+
+    function switchView(view) {
+      if (view === "admin" && !requireAdmin()) return;
+      currentView = view;
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === view));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      const titles = {
+        dashboard: ["Global Leaderboard", "Live ranking points, match records, and player performance."],
+        players: ["Player Profiles", "Deep records for every crewmate and impostor."],
+        matches: ["Match Management", "Record results and automatically calculate rank changes."],
+        stats: ["Statistics Dashboard", "Visual analytics for wins, roles, kills, and tasks."],
+        admin: ["Private Admin Panel", "Only the configured owner account can change data."]
+      };
+      document.getElementById("pageTitle").textContent = titles[view][0];
+      document.getElementById("pageSubtitle").textContent = titles[view][1];
+      render();
+    }
+
+    function openAuth() {
+      document.getElementById("authModal").classList.add("open");
+      document.getElementById("adminEmail").focus();
+    }
+
+    function closeAuth() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function toast(message) {
+      const holder = document.getElementById("toast");
+      const item = document.createElement("div");
+      item.textContent = message;
+      holder.append(item);
+      setTimeout(() => item.remove(), 3300);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" }[char]));
+    }
+
+    document.querySelectorAll(".nav button").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("leaderboardFilters").addEventListener("click", event => {
+      const btn = event.target.closest("[data-filter]");
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+    document.getElementById("quickMatch").addEventListener("click", () => switchView("matches"));
+    document.getElementById("authButton").addEventListener("click", () => {
+      if (isAdmin()) {
+        sessionStorage.removeItem(SESSION_KEY);
+        if (currentView === "admin") switchView("dashboard");
+        render();
+        toast("Signed out.");
+      } else openAuth();
+    });
+    document.getElementById("closeAuth").addEventListener("click", closeAuth);
+    document.getElementById("authForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      if (email === OWNER_EMAIL && pass === ADMIN_PASSWORD) {
+        sessionStorage.setItem(SESSION_KEY, "true");
+        closeAuth();
+        render();
+        toast("Admin panel unlocked.");
+      } else {
+        toast("Access denied. Only the configured owner account can sign in.");
+      }
+    });
+    document.getElementById("matchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+      const participantIds = [...document.querySelectorAll(".participant:checked")].map(input => input.value);
+      const impostorIds = participantIds.filter(pid => document.querySelector(`[data-role="${pid}"]`)?.value === "imp");
+      const ok = applyMatch({
+        participantIds,
+        impostorIds,
+        winner: document.getElementById("winnerRole").value,
+        map: document.getElementById("matchMap").value,
+        kills: document.getElementById("killsInput").value,
+        tasks: document.getElementById("tasksInput").value
+      });
+      if (ok) {
+        render();
+        toast("Match saved and rankings updated.");
+      }
+    });
+    document.getElementById("playerForm").addEventListener("submit", event => {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+      const username = document.getElementById("playerName").value.trim();
+      if (!username) return toast("Username is required.");
+      state.players.push({ id: id("p"), username, color: document.getElementById("playerColor").value, games: 0, crewmateWins: 0, impostorWins: 0, tasks: 0, kills: 0, elo: 1000, history: [], snapshots: [] });
+      saveState();
+      event.target.reset();
+      render();
+      toast("Player added.");
+    });
+    document.getElementById("resetRankings").addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      state.players.forEach(p => { p.elo = 1000; p.snapshots.push({ date: new Date().toISOString(), elo: 1000 }); });
+      saveState();
+      render();
+      toast("Rankings reset.");
+    });
+    document.getElementById("seedData").addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      localStorage.removeItem(STORE_KEY);
+      state = loadState();
+      selectedPlayerId = state.players[0]?.id;
+      render();
+      toast("Demo data restored.");
+    });
+
+    window.addEventListener("resize", () => {
+      if (currentView === "stats") renderStats();
+    });
+
+    render();
+  </script>
+</body>
+</html>
